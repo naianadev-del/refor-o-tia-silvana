@@ -1,0 +1,70 @@
+name: Extract project ZIP into repository root
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract the clean project archive
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from shutil import copy2, copytree, rmtree
+          from zipfile import ZipFile
+
+          archive = Path("TiaSilvana_GitHub.zip")
+          temporary = Path(".source-import")
+          if not archive.is_file():
+              raise SystemExit("Source ZIP not found in repository root")
+          if temporary.exists():
+              raise SystemExit("Temporary extraction path already exists")
+
+          with ZipFile(archive) as source_zip:
+              members = source_zip.namelist()
+              for name in members:
+                  member = Path(name)
+                  if member.is_absolute() or ".." in member.parts:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+                  if any(part.lower() in {".git", "media", "backups", "credentials", "secrets", "staticfiles", ".venv", "venv"} for part in member.parts):
+                      raise SystemExit(f"Private/local content in archive: {name}")
+                  if member.suffix.lower() in {".sqlite3", ".sqlite", ".db", ".pem", ".key", ".pyc", ".pyo"} or member.name.lower().startswith(".env"):
+                      raise SystemExit(f"Private/local file in archive: {name}")
+              source_zip.extractall(temporary)
+
+          for source in temporary.iterdir():
+              destination = Path(source.name)
+              if source.is_dir():
+                  copytree(source, destination, dirs_exist_ok=True)
+              else:
+                  copy2(source, destination)
+          rmtree(temporary)
+
+          root_files = {
+              ".dockerignore", ".gitignore", "Dockerfile", "LEIA-ME.txt",
+              "README.md", "manage.py", "requirements.txt", "TiaSilvana_GitHub.zip",
+          }
+          for item in Path(".").iterdir():
+              if item.is_file() and item.name not in root_files:
+                  item.unlink()
+
+          helper = Path(".github/workflows/import-source.yml")
+          helper.unlink()
+          helper.parent.rmdir()
+          helper.parent.parent.rmdir()
+          PY
+
+      - name: Commit extracted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract project source into repository root" -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+          git push
