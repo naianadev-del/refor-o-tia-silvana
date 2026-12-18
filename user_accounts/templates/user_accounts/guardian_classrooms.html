@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Turma e colegas | Área da família{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+    <p class="eyebrow">{% if is_admin_view %}GESTÃO ESCOLAR{% else %}ÁREA DA FAMÍLIA{% endif %}</p>
+    <h1>Turma e colegas</h1>
+    <p class="subtitle">
+        {% if is_admin_view %}
+        Consulte a turma atual e os colegas de cada aluno.
+        {% else %}
+        Veja a turma atual de cada filho e os colegas matriculados nela.
+        {% endif %}
+    </p>
+</header>
+
+<div class="classroom-grid">
+    {% for item in classroom_cards %}
+    <article class="classroom-card">
+        <p class="eyebrow">{{ item.learner.name }}</p>
+        {% if item.classroom %}
+        <h2>{{ item.classroom.name }}</h2>
+        <p class="classroom-meta">
+            {{ item.grade }} · {{ item.classroom.school_year }} · {{ item.classroom.get_shift_display }}
+        </p>
+        {% if item.learner.school %}
+        <p class="classroom-meta">Colégio: {{ item.learner.school.name }}</p>
+        {% endif %}
+        <h3>Colegas de turma</h3>
+        {% if item.classmates %}
+        <ul class="classmate-list">
+            {% for classmate in item.classmates %}
+            <li class="classmate-chip">{{ classmate.name }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="classroom-meta">Ainda não há outros alunos ativos nesta turma.</p>
+        {% endif %}
+        {% elif item.legacy_classroom %}
+        <h2>{{ item.legacy_classroom }}</h2>
+        <p class="classroom-meta">{{ item.grade }} · A turma ainda não tem matrícula ativa cadastrada.</p>
+        <p class="classroom-meta">A lista de colegas fica disponível após o cadastro da matrícula da turma.</p>
+        {% else %}
+        <h2>Turma não informada</h2>
+        <p class="classroom-meta">A equipe da escola ainda não cadastrou uma matrícula ativa para {{ item.learner.name }}.</p>
+        {% endif %}
+    </article>
+    {% empty %}
+    <section class="card empty-state">
+        {% if is_admin_view %}
+        Ainda não há alunos cadastrados.
+        {% else %}
+        Não há alunos vinculados a este acesso.
+        {% endif %}
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

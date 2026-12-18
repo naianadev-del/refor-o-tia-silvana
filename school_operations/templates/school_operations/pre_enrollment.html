@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Pré-matrícula | Reforço Tia Silvana{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">NOVOS ALUNOS</p><h1>Solicitação de pré-matrícula</h1><p>Preencha os dados para que a equipe entre em contato. O envio não garante vaga.</p></section>
+<section class="portal-card"><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Enviar pré-matrícula</button></form></section>
+{% endblock %}

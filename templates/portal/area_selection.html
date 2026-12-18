@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Escolha sua área | Tia Silvana{% endblock %}
+
+{% block content %}
+<section class="area-choice-page">
+    <div class="area-choice-heading">
+        <div class="eyebrow">Reforço Escolar da Tia Silvana</div>
+        <h1>Escolha sua área</h1>
+        <p class="subtitle">Selecione o espaço adequado para continuar.</p>
+    </div>
+    <nav class="area-choice-grid" aria-label="Áreas de acesso">
+        <a class="area-choice-card" href="{% url 'user_accounts:guardian_login' %}">
+            <span class="area-choice-icon family" aria-hidden="true">FA</span>
+            <strong>Família</strong>
+            <span>Acompanhe relatórios, atividades e a rotina escolar dos filhos.</span>
+            <span class="area-choice-action">Entrar na área da família →</span>
+        </a>
+        <a class="area-choice-card" href="{% url 'educators:teacher_login' %}">
+            <span class="area-choice-icon teacher" aria-hidden="true">PR</span>
+            <strong>Professor</strong>
+            <span>Acesse as turmas, faça a chamada e consulte recados das famílias.</span>
+            <span class="area-choice-action">Entrar no portal do professor →</span>
+        </a>
+        <a class="area-choice-card" href="{% url 'academics:admin_login' %}">
+            <span class="area-choice-icon director" aria-hidden="true">DI</span>
+            <strong>Diretora</strong>
+            <span>Gerencie a escola e acompanhe a frequência dos alunos.</span>
+            <span class="area-choice-action">Entrar na gestão escolar →</span>
+        </a>
+        <a class="area-choice-card" href="{% url 'admin:index' %}">
+            <span class="area-choice-icon admin" aria-hidden="true">AD</span>
+            <strong>Admin</strong>
+            <span>Acesse as ferramentas administrativas completas do sistema.</span>
+            <span class="area-choice-action">Entrar no admin →</span>
+        </a>
+    </nav>
+    <p class="area-choice-action" style="text-align:center;margin-top:1.5rem"><a href="{% url 'school_operations:pre_enrollment' %}">Ainda não é aluno? Solicite uma pré-matrícula →</a></p>
+</section>
+{% endblock %}

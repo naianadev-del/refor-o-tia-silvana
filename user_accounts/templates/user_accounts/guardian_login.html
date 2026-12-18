@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Área da família | Tia Silvana{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <div class="eyebrow">Bem-vinda à área da família</div>
+    <h1>Acompanhe de perto</h1>
+    <p class="subtitle">Consulte os relatórios e a rotina escolar dos seus filhos com segurança.</p>
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="field-error">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="field">
+            <label for="{{ form.username.id_for_label }}">E-mail</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="field">
+            <label for="{{ form.password.id_for_label }}">Senha</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="button" type="submit">Entrar na área da família</button>
+    </form>
+    <p class="auth-note">O acesso é criado pela equipe da escola. Se ainda não recebeu seus dados, fale com a Tia Silvana.</p>
+    <a class="auth-switch-link" href="{% url 'area_selection' %}">← Escolher outra área</a>
+</section>
+{% endblock %}

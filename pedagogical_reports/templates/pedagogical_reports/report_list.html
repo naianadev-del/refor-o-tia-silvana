@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Relatórios pedagógicos | Tia Silvana{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+    <div class="eyebrow">Acompanhamento escolar</div>
+    <h1>Relatórios pedagógicos</h1>
+    <p class="subtitle">Acompanhe a evolução, os avanços e os próximos passos de cada aluno.</p>
+</header>
+
+<div class="toolbar">
+    <input type="search" id="search" placeholder="Pesquisar aluno, professor ou disciplina..." aria-label="Pesquisar relatórios">
+    <select id="statusFilter" aria-label="Filtrar por situação">
+        <option value="">Todas as situações</option>
+        <option value="Rascunho">Rascunho</option>
+        <option value="Enviado">Enviado</option>
+        <option value="Visualizado">Visualizado</option>
+        <option value="Em análise">Em análise</option>
+        <option value="Correção solicitada">Correção solicitada</option>
+        <option value="Respondido">Respondido</option>
+        <option value="Arquivado">Arquivado</option>
+    </select>
+</div>
+
+<section class="report-list" id="reportList">
+    {% for report in reports %}
+    <article class="card report-card"
+        data-search="{{ report.learner.name }} {{ report.teacher }} {{ report.subject }}"
+        data-status="{{ report.get_status_display }}">
+        <div class="report-top">
+            <div>
+                <div class="student-name">{{ report.learner.name }}</div>
+                <div class="report-subject">{{ report.subject.name }}</div>
+            </div>
+            <span class="chip">{{ report.get_status_display }}</span>
+        </div>
+        <div class="report-meta">
+            <span>{{ report.teacher }}</span>
+            <span>{{ report.get_period_display }}</span>
+            <span>{{ report.start_date|date:"d/m/Y" }} a {{ report.end_date|date:"d/m/Y" }}</span>
+        </div>
+        <a class="report-link" href="{% url 'pedagogical_reports:report_detail' report.id %}">Abrir relatório →</a>
+    </article>
+    {% empty %}
+    <div class="empty-state">Nenhum relatório cadastrado ainda.</div>
+    {% endfor %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+    const search = document.getElementById("search");
+    const statusFilter = document.getElementById("statusFilter");
+    const reportCards = document.querySelectorAll(".report-card");
+
+    function filterReports() {
+        const query = search.value.toLocaleLowerCase("pt-BR");
+        reportCards.forEach((card) => {
+            const text = card.dataset.search.toLocaleLowerCase("pt-BR");
+            const statusMatches = !statusFilter.value || card.dataset.status === statusFilter.value;
+            card.hidden = !text.includes(query) || !statusMatches;
+        });
+    }
+
+    search.addEventListener("input", filterReports);
+    statusFilter.addEventListener("change", filterReports);
+</script>
+{% endblock %}

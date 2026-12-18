@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin-responsive.css' %}?v=4">
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a class="admin-brand" href="{% url 'admin:index' %}">
+        <img src="{% static 'images/tia-silvana-logo.png' %}" alt="">
+        <span>
+            <strong>{{ site_header }}</strong>
+            <small>Reforço escolar · Tia Silvana</small>
+        </span>
+    </a>
+</h1>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102756">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("tia-silvana-theme") === "dark") {
+                    document.documentElement.dataset.theme = "dark";
+                }
+            } catch (error) {
+                console.warn("Não foi possível carregar a preferência de tema.", error);
+            }
+        })();
+    </script>
+    <title>{% block title %}Tia Silvana{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/tia-silvana-logo.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'images/app-icon-192.png' %}">
+    <link rel="manifest" href="{% url 'web_manifest' %}">
+    <link rel="stylesheet" href="{% static 'css/portal.css' %}?v=10">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+    {% block site_header %}
+    <header class="site-header">
+        <a class="brand"
+           href="{% if request.user.role == 'GUARDIAN' %}{% url 'user_accounts:guardian_dashboard' %}{% elif request.user.role == 'TEACHER' or teacher_area %}{% url 'educators:teacher_dashboard' %}{% elif request.user.is_superuser %}{% url 'academics:admin_dashboard' %}{% else %}{% url 'area_selection' %}{% endif %}">
+            <img class="brand-logo" src="{% static 'images/tia-silvana-logo.png' %}" alt="">
+            <span><strong>Tia Silvana</strong><small>Reforço escolar</small></span>
+        </a>
+        <nav class="site-nav" aria-label="Navegação principal">
+            {% if request.user.is_authenticated %}
+                {% if request.user.role == "GUARDIAN" %}
+                    <a href="{% url 'user_accounts:guardian_dashboard' %}">Área da família</a>
+                    <a href="{% url 'user_accounts:guardian_classrooms' %}">Turma e colegas</a>
+                    <a href="{% url 'school_operations:family_requests' %}">Solicitações</a>
+                {% elif request.user.role == "TEACHER" or teacher_area %}
+                    <a href="{% url 'educators:teacher_dashboard' %}">Painel</a>
+                    <a href="{% url 'educators:teacher_students' %}">Alunos</a>
+                    <a href="{% url 'educators:teacher_lessons' %}">Aulas</a>
+                    <a href="{% url 'educators:teacher_assessments' %}">Avaliações</a>
+                    <a href="{% url 'educators:teacher_diary' %}">Diário</a>
+                    <a href="{% url 'educators:virtual_roll_call' %}">Chamada virtual</a>
+                    <a href="{% url 'educators:teacher_activity_kanban' %}">Kanban de atividades</a>
+                    <a href="{% url 'educators:guardian_activity_inbox' %}">Recados da família</a>
+                {% elif request.user.is_superuser %}
+                    <a href="{% url 'academics:admin_dashboard' %}">Início</a>
+                    <a href="{% url 'pedagogical_reports:report_list' %}">Relatórios</a>
+                    <a href="{% url 'academics:attendance_overview' %}">Frequência</a>
+                {% endif %}
+            {% endif %}
+            <button class="theme-toggle install-app" type="button" data-install-app hidden>
+                Instalar app
+            </button>
+            <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">
+                <span aria-hidden="true" data-theme-icon>◐</span>
+                <span data-theme-label>Tema escuro</span>
+            </button>
+            {% if request.user.is_authenticated %}
+                {% if request.user.role == "GUARDIAN" %}
+                    <form method="post" action="{% url 'user_accounts:guardian_logout' %}">
+                        {% csrf_token %}<button class="nav-logout" type="submit">Sair</button>
+                    </form>
+                {% elif request.user.role == "TEACHER" or teacher_area %}
+                    <form method="post" action="{% url 'educators:teacher_logout' %}">
+                        {% csrf_token %}<button class="nav-logout" type="submit">Sair</button>
+                    </form>
+                {% elif request.user.is_superuser %}
+                    <form method="post" action="{% url 'academics:admin_logout' %}">
+                        {% csrf_token %}<button class="nav-logout" type="submit">Sair</button>
+                    </form>
+                {% endif %}
+            {% endif %}
+        </nav>
+    </header>
+    {% endblock %}
+    <main class="main-content {% block main_class %}{% endblock %}">
+        {% if messages %}
+        <div class="message-stack" aria-live="polite">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    {% block site_footer %}<footer class="site-footer">Reforço escolar · Tia Silvana</footer>{% endblock %}
+</div>
+<script src="{% static 'js/theme.js' %}" defer></script>
+<script src="{% static 'js/pwa.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

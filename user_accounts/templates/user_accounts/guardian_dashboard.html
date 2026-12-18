@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Área da família | Tia Silvana{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+    <div class="eyebrow">Área da família</div>
+    <h1>Olá, {{ portal_name }}</h1>
+    <p class="subtitle">{% if is_admin_view %}Visão administrativa de alunos e informações familiares.{% else %}Relatórios e atividades escolares dos seus filhos, reunidos em um só lugar.{% endif %}</p>
+</header>
+
+{% if not children %}
+<section class="card empty-state">Ainda não há filhos vinculados a este acesso. Entre em contato com a escola.</section>
+{% else %}
+<section class="card stack spaced-section" aria-labelledby="family-alerts-title">
+    <div>
+        <div class="eyebrow">Avisos importantes</div>
+        <h2 id="family-alerts-title">Atenção da família</h2>
+        <p class="subtitle">Faltas recentes e cobranças vencidas ou com vencimento nos próximos 7 dias.</p>
+    </div>
+    <div class="report-grid">
+        <article class="report-panel">
+            <h3>Faltas nos últimos 30 dias</h3>
+            {% for item in recent_absences %}
+            <p><strong>{{ item.learner.name }}</strong> · {{ item.attendance_date|date:"d/m/Y" }} · {{ item.classroom.name }}</p>
+            {% empty %}
+            <p class="muted">Não há faltas registradas nesse período.</p>
+            {% endfor %}
+        </article>
+        <article class="report-panel">
+            <h3>Financeiro</h3>
+            {% for item in due_financial_entries %}
+            <p><strong>{{ item.learner.name }}</strong> · {{ item.description }}<br>
+                R$ {{ item.amount|floatformat:2 }} · vencimento {{ item.due_date|date:"d/m/Y" }} ·
+                {% if item.status == "OVERDUE" or item.due_date < today %}Vencida{% else %}{{ item.get_status_display }}{% endif %}
+            </p>
+            {% empty %}
+            <p class="muted">Nenhuma cobrança em aberto vence nos próximos 7 dias.</p>
+            {% endfor %}
+        </article>
+    </div>
+</section>
+
+<div class="family-layout">
+    <section class="card calendar-card" id="calendario">
+        <div class="calendar-head">
+            <a class="month-link" aria-label="Mês anterior" href="?year={{ previous_month.year }}&month={{ previous_month.month }}&day=1#calendario">‹</a>
+            <h2>{{ month_name|capfirst }} de {{ year }}</h2>
+            <a class="month-link" aria-label="Próximo mês" href="?year={{ next_month.year }}&month={{ next_month.month }}&day=1#calendario">›</a>
+        </div>
+        <table class="mini-calendar" aria-label="Calendário de atividades">
+            <thead><tr>{% for weekday in weekdays %}<th>{{ weekday }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                {% for week in weeks %}
+                <tr>
+                    {% for cell in week %}
+                    {% if cell.day %}
+                    <td class="{% if cell.selected %}selected{% endif %}{% if cell.count %} activity-day{% endif %}">
+                        <a href="?year={{ year }}&month={{ month }}&day={{ cell.day }}#calendario" aria-label="Dia {{ cell.day }}: {{ cell.count }} atividades">
+                            {{ cell.day }}{% if cell.count %}<span class="activity-dot" aria-hidden="true"></span>{% endif %}
+                        </a>
+                    </td>
+                    {% else %}<td class="empty"></td>{% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="auth-note">Selecione uma data para ver as atividades.</p>
+    </section>
+
+    <section class="card">
+        <div class="eyebrow">Agenda</div>
+        <h2>Atividades de {{ selected_date|date:"d/m/Y" }}</h2>
+        {% if events %}
+        <div class="events">
+            {% for event in events %}
+            <article class="event {% if event.kind == 'Informada pela família' %}family{% endif %}">
+                <h3>{{ event.title }}</h3>
+                <div class="event-meta">{{ event.child.name }} · {{ event.kind }}{% if event.subject %} · {{ event.subject.name }}{% endif %}{% if event.teacher %} · {{ event.teacher }}{% endif %}</div>
+                <p>{{ event.description }}</p>
+                {% if event.attachment %}<a href="{{ event.attachment.url }}" target="_blank" rel="noopener">Abrir anexo</a>{% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">Nenhuma atividade registrada para esta data.</div>
+        {% endif %}
+    </section>
+</div>
+{% endif %}
+
+<section class="card stack spaced-section">
+    <div>
+        <div class="eyebrow">Acompanhamento</div>
+        <h2>Relatórios de {{ month_name }}</h2>
+    </div>
+    {% if child_reports %}
+    <div class="report-grid">
+        {% for item in child_reports %}
+        <article class="report-panel">
+            <h3>{{ item.child.name }}</h3>
+            {% if item.report %}
+                <p class="muted">{{ item.report.start_date|date:"d/m/Y" }} a {{ item.report.end_date|date:"d/m/Y" }} · {{ item.report.subject.name }}</p>
+                <p><label>Situação</label><span class="chip">{{ item.report.get_status_display }}</span></p>
+                <p><label>Avanços observados</label>{{ item.report.observed_progress }}</p>
+                <p><label>Pontos a fortalecer</label>{{ item.report.points_to_strengthen }}</p>
+                {% if item.report.behavioral_progress %}<p><label>Comportamento</label>{{ item.report.behavioral_progress }}</p>{% endif %}
+                {% if item.report.interventions %}<p><label>Intervenções</label>{{ item.report.interventions }}</p>{% endif %}
+                {% if item.report.observations %}<p><label>Recomendações</label>{{ item.report.observations }}</p>{% endif %}
+                {% if item.report.director_response %}<p><label>Resposta da escola</label>{{ item.report.director_response }}</p>{% endif %}
+            {% else %}
+                <p class="muted">Ainda não há relatório publicado para este mês.</p>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">Nenhum filho vinculado a este acesso.</div>
+    {% endif %}
+</section>
+
+{% if not is_admin_view %}
+<section class="card stack spaced-section">
+    <div>
+        <div class="eyebrow">Compartilhe com a escola</div>
+        <h2>Informar atividade</h2>
+        <p class="subtitle">Envie aos professores uma atividade ou informação escolar do seu filho.</p>
+    </div>
+    <form method="post" enctype="multipart/form-data" action="{% url 'user_accounts:submit_guardian_activity' %}">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in activity_form %}
+            <div class="field {% if field.name == 'description' or field.name == 'attachment' %}wide{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        <button class="button section-action" type="submit">Enviar aos professores</button>
+    </form>
+</section>
+{% endif %}
+
+<section class="card stack spaced-section">
+    <div class="eyebrow">Frequência</div><h2>Resumo dos últimos 30 dias</h2>
+    <div class="detail-grid">
+        {% for item in child_attendance_summaries %}
+        <article class="detail-field">
+            <label>{{ item.child.name }}</label>
+            <strong>{% if item.percentage != None %}{{ item.percentage }}% de presença{% else %}Sem registros recentes{% endif %}</strong>
+            {% if item.total %}<p>{{ item.present }} presença(s) em {{ item.total }} registro(s).</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    <h2>Histórico de presença</h2>
+    {% if child_attendance %}<div class="table-responsive"><table><thead><tr><th>Aluno</th><th>Data</th><th>Turma</th><th>Situação</th></tr></thead><tbody>{% for item in child_attendance %}<tr><td>{{ item.learner.name }}</td><td>{{ item.attendance_date|date:"d/m/Y" }}</td><td>{{ item.classroom.name }}</td><td>{{ item.get_status_display }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">Ainda não há registros de frequência.</p>{% endif %}
+</section>
+<section class="card stack spaced-section">
+    <div class="eyebrow">Desenvolvimento</div><h2>Ficha de evolução individual</h2>
+    {% for item in child_progress %}<article class="report-panel"><h3>{{ item.learner.name }} · {{ item.recorded_on|date:"d/m/Y" }}</h3>{% if item.reading %}<p><strong>Leitura:</strong> {{ item.reading }}</p>{% endif %}{% if item.writing %}<p><strong>Escrita:</strong> {{ item.writing }}</p>{% endif %}{% if item.mathematics %}<p><strong>Raciocínio matemático:</strong> {{ item.mathematics }}</p>{% endif %}{% if item.achievements %}<p><strong>Conquistas:</strong> {{ item.achievements }}</p>{% endif %}{% if item.difficulties %}<p><strong>Pontos em desenvolvimento:</strong> {{ item.difficulties }}</p>{% endif %}{% if item.observations %}<p>{{ item.observations }}</p>{% endif %}</article>{% empty %}<p class="muted">Ainda não há fichas de evolução publicadas.</p>{% endfor %}
+</section>
+<section class="card stack spaced-section"><div class="eyebrow">Documentos</div><h2>Arquivos compartilhados pela escola</h2>
+{% for doc in child_documents %}<p>{{ doc.learner.name }} · <a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.title }}</a></p>{% empty %}<p class="muted">Nenhum documento compartilhado.</p>{% endfor %}</section>
+<section class="card stack spaced-section"><div class="eyebrow">Comunicados</div><h2>Avisos da escola</h2>
+{% for notice in family_notices %}<article class="event"><h3>{{ notice.title }}</h3><p>{{ notice.message }}</p><small>{{ notice.published_at|date:"d/m/Y H:i" }}</small></article>{% empty %}<p class="muted">Nenhum comunicado disponível.</p>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,193 @@
+REFORÇO TIA SILVANA — INSTALAÇÃO LOCAL (WINDOWS)
+
+REQUISITOS
+- Python 3.13 ou 3.14 (64 bits).
+- Acesso à internet para instalar as dependências.
+- PowerShell.
+
+1. Extraia a pasta REFORCO_TIA_SILVANA.
+2. Abra o PowerShell dentro da pasta extraída (a pasta que contém manage.py).
+3. Crie o ambiente virtual:
+
+   python -m venv .venv
+
+   Se o comando "python" selecionar uma instalação incorreta ou o comando "py"
+   não estiver disponível, use o caminho completo do python.exe que funciona
+   no seu computador. Exemplo (ajuste o caminho se necessário):
+
+   & "D:\Users\Aluno\AppData\Local\Python\pythoncore-3.14-64\python.exe" -m venv .venv
+
+4. Ative o ambiente virtual:
+
+   .\.venv\Scripts\Activate.ps1
+
+   Se o PowerShell bloquear a ativação nesta janela, execute:
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   e tente ativar novamente.
+
+5. Instale todas as dependências (incluindo Pillow, necessário para fotos):
+
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+
+6. Verifique a configuração:
+
+   python manage.py check
+
+7. Crie o banco local e as tabelas:
+
+   python manage.py migrate
+
+8. Crie a conta de administração:
+
+   python manage.py createsuperuser
+
+9. Inicie o site:
+
+   python manage.py runserver
+
+10. Abra no navegador:
+
+   http://127.0.0.1:8000/
+
+O banco local e os dados cadastrados foram omitidos intencionalmente.
+O banco SQLite será criado localmente pelo comando migrate.
+
+OBSERVAÇÕES
+- O projeto usa ImageField para fotos dos alunos, professores e contas
+  administrativas; por isso Pillow está no requirements.txt.
+- Em desenvolvimento, a chave de sessão é gerada automaticamente e muda ao
+  reiniciar o processo. Para produção, defina DJANGO_ENV=production,
+  DJANGO_SECRET_KEY com um segredo forte, DJANGO_ALLOWED_HOSTS com os domínios
+  exatos e sirva o site somente por HTTPS. As configurações de produção ativam
+  redirecionamento HTTPS, cookies seguros e HSTS por padrão.
+- DJANGO_DEBUG pode substituir o padrão de acordo com o ambiente. Nunca use
+  DEBUG=True ou ALLOWED_HOSTS com curingas em produção.
+- Configure DJANGO_HSTS_INCLUDE_SUBDOMAINS e DJANGO_HSTS_PRELOAD como true
+  somente depois de confirmar que o domínio e todos os subdomínios ficam
+  permanentemente disponíveis por HTTPS.
+- Uploads são limitados a 10 MiB por requisição. Os arquivos de alunos,
+  relatórios, atividades e documentos são entregues por uma rota autenticada
+  que verifica as permissões do perfil.
+- O endereço /baixar-projeto/ gera um ZIP do código do projeto e exige login
+  administrativo. Por segurança, banco local, backups, mídias enviadas,
+  ambientes virtuais e arquivos .env não são incluídos nesse ZIP.
+- As configurações atuais são para desenvolvimento local. Antes de publicar
+  na internet, configure uma SECRET_KEY privada, DEBUG=False, ALLOWED_HOSTS
+  restrito, HTTPS e as demais proteções de produção.
+
+
+ATUALIZAÇÃO DE FUNCIONALIDADES - VERSÃO COMPLETA
+
+Novos módulos de gestão (menu Administração do Django):
+- Fichas de evolução individual: leitura, escrita, matemática, dificuldades, conquistas e observações; escolha se o registro pode ser visto pelo responsável.
+- Financeiro: mensalidades/cobranças, pagamentos, vencimentos e situação.
+- Agenda: horários, compromissos, turma/aluno e local.
+- Notificações/comunicados: publicação e opção de exibir na área dos responsáveis.
+- Documentos: arquivos vinculados ao aluno, com controle de visibilidade para o responsável.
+- Certificados: cadastro de certificados e arquivo opcional.
+- Painel ampliado: presentes hoje, aniversariantes, atividades futuras, registros pedagógicos, turmas, agenda e comunicados.
+- Área dos responsáveis: histórico de frequência, evolução autorizada, documentos compartilhados, comunicados e a aba "Turma e colegas", que mostra a turma ativa e os nomes dos colegas matriculados nela.
+
+NOVOS CADASTROS DE ESCOLAS, FAMÍLIAS E EQUIPE
+- Responsáveis: telefone e endereço completo. O telefone já existia; agora o endereço também pode ser informado no cadastro do responsável.
+- Alunos: colégio/escola e necessidades de apoio. O cadastro permite marcar várias opções (TEA/autismo, TDAH, deficiência intelectual, auditiva, visual, física/motora, dislexia/discalculia, fala/linguagem, múltiplas, outra ou sem necessidade/não informado). Administração e professores responsáveis podem filtrar os alunos por essas opções; a área da família não exibe esses dados.
+- Ano escolar: selecione da Educação Infantil ao 8º ano. As turmas e a pré-matrícula oferecem os turnos da manhã e da tarde.
+- Escolas e turmas: cadastre a escola antes de criar ou editar uma turma. Turmas antigas sem escola permanecem identificadas como "Sem escola vinculada" até serem atualizadas.
+- Professores: qualificações profissionais e indicação opcional de filho matriculado na Tia Silvana. A remuneração é restrita à direção/administração.
+- Colaboradores: cadastro separado para funcionários que não são professores; esses registros não criam login no sistema.
+- Na gestão, use os filtros de escola e turma nas listas de alunos, matrículas e turmas.
+- Pré-matrícula pública: informa escola/colégio (cadastrado ou não), pode marcar várias necessidades de apoio do aluno, além do endereço completo, telefone e e-mail do responsável, responsável financeiro, parentesco e forma de pagamento preferida. A informação de apoio é opcional e tem consentimento específico; não inclua laudos ou detalhes médicos desnecessários.
+
+BIBLIOTECA DE ATIVIDADES E BOLETINS
+A biblioteca utiliza o cadastro de Atividades existente (incluindo anexos). A administração pode abrir /gestao/atividades/ID/imprimir/ para imprimir uma atividade ou salvar como PDF pelo navegador. Os boletins continuam no módulo Relatórios pedagógicos. Para disponibilizar arquivos aos responsáveis, marque a opção de visibilidade correspondente e publique o relatório.
+
+APLICAR A ATUALIZAÇÃO
+1. Faça uma cópia da pasta atual e do banco db.sqlite3 antes de substituir arquivos.
+2. Extraia este ZIP em uma pasta nova.
+3. Crie/ative o ambiente virtual e instale: python -m pip install -r requirements.txt
+4. Execute: python manage.py migrate
+5. Execute: python manage.py check
+6. Inicie: python manage.py runserver
+
+ATENÇÃO: O sistema foi preparado para gestão local e desenvolvimento. Antes de usar com dados reais de crianças, configure HTTPS, SECRET_KEY privada, DEBUG=False, ALLOWED_HOSTS restrito, política de backup e permissões; compartilhe apenas dados necessários com cada responsável. O portal de responsáveis filtra frequência, evolução e documentos pelos alunos vinculados à conta.
+
+
+MÓDULOS ADICIONAIS DE FAMÍLIAS E ADMINISTRAÇÃO
+------------------------------------------------
+Após atualizar para esta versão, execute: python manage.py migrate
+
+Novos módulos no painel administrativo:
+- Autorizações de saída e de atividades;
+- Solicitações de reunião e resumos mensais publicados;
+- Pré-matrículas e lista de espera;
+- Estoque de materiais e movimentações;
+- Recibos vinculados aos lançamentos financeiros;
+- Histórico de alterações e registros arquivados na lixeira.
+
+Área dos responsáveis: /responsaveis/solicitacoes/
+Pré-matrícula pública: /pre-matricula/
+
+Observações importantes:
+- Pré-matrícula é uma solicitação, não confirmação de vaga.
+- O módulo de lixeira registra cópias/metadados para controle; a restauração do registro original ainda exige conferência e recuperação pela equipe.
+- O histórico de alterações registra automaticamente cadastros, atualizações e exclusões feitas pelos módulos novos de atendimento/estoque/recibos. Não representa auditoria de todas as operações antigas do sistema.
+- Comunicados e documentos já existentes continuam usando os módulos anteriores.
+- Antes de uso real, configure HTTPS, segredo privado, ALLOWED_HOSTS restrito, backups testados e permissões por perfil. Não use dados reais de crianças em ambiente de teste.
+
+QUADRO DE ATIVIDADES DOS PROFESSORES
+------------------------------------
+No portal do professor, use "Kanban de atividades" para acompanhar as atividades
+cadastradas em três etapas: pendentes, em andamento e concluídas. Ao atualizar
+o projeto, execute `python manage.py migrate` para criar/atualizar as tabelas.
+
+
+PREPARAÇÃO PARA HOSPEDAGEM NO GOOGLE CLOUD
+-------------------------------------------
+O projeto inclui um Dockerfile para preparar a aplicação para o Cloud Run.
+Ele ainda não foi publicado e nenhuma base de dados ou mídia local foi enviada
+para a nuvem.
+
+O site pode ser instalado como PWA pelo navegador após a publicação em HTTPS.
+Sem internet, o app mostra apenas uma tela informativa; login, consultas e
+alterações precisam de conexão. Por segurança, páginas com dados de alunos não
+são armazenadas para uso offline.
+
+Arquitetura recomendada:
+- Cloud Run na região southamerica-east1 (São Paulo);
+- Cloud SQL com PostgreSQL na mesma região;
+- bucket privado do Cloud Storage para fotos e documentos;
+- HTTPS, com DJANGO_DEBUG=false e segredos definidos no Secret Manager.
+
+Defina na configuração do serviço:
+- DJANGO_SECRET_KEY: segredo forte e exclusivo, guardado no Secret Manager;
+- DJANGO_ALLOWED_HOSTS: hosts exatos do Cloud Run e do domínio personalizado;
+- DJANGO_CSRF_TRUSTED_ORIGINS: origens HTTPS permitidas, separadas por vírgula;
+- CLOUD_SQL_CONNECTION_NAME: projeto:região:instância;
+- DB_NAME, DB_USER e DB_PASSWORD: dados de conexão, com a senha no Secret Manager;
+- GS_BUCKET_NAME: nome do bucket privado.
+
+Use uma conta de serviço exclusiva para o app, com acesso ao Cloud SQL e ao
+bucket necessário, sem tornar os arquivos públicos. O backend de mídia continua
+verificando o vínculo e a permissão antes de entregar cada arquivo.
+
+Configure backups automáticos e recuperação pontual no Cloud SQL e faça um
+teste de restauração antes de usar dados reais. As migrações devem ser executadas
+uma vez como tarefa de implantação, não por cada instância que inicia.
+Não carregue o db.sqlite3 ou a pasta media local sem planejar e autorizar
+explicitamente a migração dos dados existentes.
+
+Depois de criar e configurar os recursos e segredos, publique o diretório
+extraído usando o Cloud Shell com:
+  gcloud run deploy tia-silvana --source . --region southamerica-east1 --allow-unauthenticated
+
+Não é necessário instalar Docker no computador para esse comando: a construção
+é feita pelo Google Cloud Build usando o Dockerfile do projeto. O Google Cloud
+pode cobrar pelo uso; em especial, o Cloud SQL costuma ter custo enquanto a
+instância está provisionada, mesmo com pouco tráfego. Consulte os preços atuais
+e configure alertas de orçamento antes de criar os recursos.
+
+Configure a conexão Cloud SQL, variáveis e segredos no serviço antes de atender
+usuários. Execute python manage.py migrate --noinput uma vez em uma tarefa
+Cloud Run com a mesma configuração de banco, e crie a conta administrativa
+inicial por uma tarefa segura. Não envie senhas ou chaves de serviço no ZIP.

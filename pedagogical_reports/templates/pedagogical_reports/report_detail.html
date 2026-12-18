@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Relatório de {{ report.learner.name }} | Tia Silvana{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'pedagogical_reports:report_list' %}">← Voltar aos relatórios</a>
+<header class="page-heading">
+    <div class="eyebrow">Acompanhamento individual</div>
+    <h1>Relatório pedagógico</h1>
+    <p class="subtitle">{{ report.learner.name }} · {{ report.subject.name }} · {{ report.get_status_display }}</p>
+</header>
+
+<section class="card stack">
+    <div>
+        <h2>Identificação</h2>
+        <div class="detail-grid">
+            <div class="detail-field"><label>Aluno</label><strong>{{ report.learner.name }}</strong></div>
+            <div class="detail-field"><label>Professor responsável</label><strong>{{ report.teacher }}</strong></div>
+            <div class="detail-field"><label>Disciplina</label><strong>{{ report.subject.name }}</strong></div>
+            <div class="detail-field"><label>Período</label><strong>{{ report.get_period_display }}</strong></div>
+            <div class="detail-field"><label>Data inicial</label><strong>{{ report.start_date|date:"d/m/Y" }}</strong></div>
+            <div class="detail-field"><label>Data final</label><strong>{{ report.end_date|date:"d/m/Y" }}</strong></div>
+        </div>
+    </div>
+    <div class="report-grid">
+        <section class="report-panel"><h3>Avanço comportamental</h3><div class="content-text">{{ report.behavioral_progress|default:"Não informado." }}</div></section>
+        <section class="report-panel"><h3>Avanços observados</h3><div class="content-text">{{ report.observed_progress }}</div></section>
+        <section class="report-panel"><h3>Pontos a fortalecer</h3><div class="content-text">{{ report.points_to_strengthen }}</div></section>
+        <section class="report-panel"><h3>Intervenções realizadas</h3><div class="content-text">{{ report.interventions|default:"Não informado." }}</div></section>
+        <section class="report-panel"><h3>Observações e recomendações</h3><div class="content-text">{{ report.observations|default:"Não informado." }}</div></section>
+        {% if report.director_response %}<section class="report-panel"><h3>Resposta da Tia Silvana</h3><div class="content-text">{{ report.director_response }}</div></section>{% endif %}
+    </div>
+    {% if report.attachment %}
+    <div><h2>Arquivo anexado</h2><a href="{{ report.attachment.url }}" target="_blank" rel="noopener">Visualizar anexo</a></div>
+    {% endif %}
+    <div>
+        <h2>Histórico de alterações</h2>
+        {% for item in report.history.all %}
+        <article class="history-item">
+            <strong>{{ item.get_new_status_display }}</strong>
+            <p class="muted">{{ item.changed_at|date:"d/m/Y H:i" }}{% if item.changed_by %} · {{ item.changed_by }}{% endif %}</p>
+            {% if item.comment %}<p>{{ item.comment }}</p>{% endif %}
+        </article>
+        {% empty %}<p class="muted">Nenhuma alteração registrada.</p>{% endfor %}
+    </div>
+    {% if request.user.role == "ADMIN" or request.user.is_superuser %}
+    <div>
+        <h2>Atualizar situação</h2>
+        <form method="post" action="{% url 'pedagogical_reports:update_report_status' report.id %}">
+            {% csrf_token %}
+            <label for="status">Nova situação</label>
+            <select name="status" id="status" required>
+                <option value="">Selecione</option>
+                <option value="VIEWED">Visualizado</option>
+                <option value="UNDER_REVIEW">Em análise</option>
+                <option value="CORRECTION">Solicitar correção</option>
+                <option value="RESPONDED">Respondido</option>
+                <option value="ARCHIVED">Arquivado</option>
+            </select>
+            <label for="comment">Comentário ou orientação</label>
+            <textarea name="comment" id="comment" rows="4" placeholder="Escreva uma observação..."></textarea>
+            <button class="button" type="submit">Salvar alteração</button>
+        </form>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

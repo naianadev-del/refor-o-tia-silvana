@@ -1,0 +1,414 @@
+:root,
+html[data-theme="light"] {
+    --primary: #102756;
+    --secondary: #102756;
+    --accent: #f2b51c;
+    --primary-fg: #fff;
+    --header-bg: #091a42;
+    --header-color: #f7f8ff;
+    --header-branding-color: #fff;
+    --header-link-color: #fff;
+    --breadcrumbs-bg: #173a78;
+    --link-fg: #173a78;
+    --link-hover-color: #c72466;
+    --link-selected-fg: #102756;
+    --button-bg: #102756;
+    --button-hover-bg: #173a78;
+    --default-button-bg: #ee347c;
+    --default-button-hover-bg: #d62c6d;
+    --hairline-color: #e5e8f4;
+    --border-color: #d9deeb;
+    --darkened-bg: #f6f7fc;
+    --selected-bg: #eef1fa;
+}
+
+html[data-theme="dark"] {
+    --primary: #f04483;
+    --secondary: #091a42;
+    --accent: #f4bf35;
+    --primary-fg: #fff;
+    --body-fg: #f1f4ff;
+    --body-bg: #0c1430;
+    --body-quiet-color: #abb6d1;
+    --body-medium-color: #c8d0e3;
+    --body-loud-color: #fff;
+    --header-bg: #091a42;
+    --header-color: #f7f8ff;
+    --header-branding-color: #fff;
+    --header-link-color: #fff;
+    --breadcrumbs-bg: #131f40;
+    --breadcrumbs-fg: #c8d0e3;
+    --breadcrumbs-link-fg: #fff;
+    --link-fg: #ff79aa;
+    --link-hover-color: #ffa4c5;
+    --link-selected-fg: #ff79aa;
+    --button-bg: #173a78;
+    --button-hover-bg: #24529a;
+    --default-button-bg: #c72466;
+    --default-button-hover-bg: #e1367b;
+    --hairline-color: #2b385d;
+    --border-color: #3a486e;
+    --darkened-bg: #131f40;
+    --selected-bg: #19264a;
+    --selected-row: #352e1b;
+}
+
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] {
+        --primary: #f04483;
+        --secondary: #091a42;
+        --accent: #f4bf35;
+        --primary-fg: #fff;
+        --body-fg: #f1f4ff;
+        --body-bg: #0c1430;
+        --body-quiet-color: #abb6d1;
+        --body-medium-color: #c8d0e3;
+        --body-loud-color: #fff;
+        --header-bg: #091a42;
+        --header-color: #f7f8ff;
+        --header-branding-color: #fff;
+        --header-link-color: #fff;
+        --breadcrumbs-bg: #131f40;
+        --breadcrumbs-fg: #c8d0e3;
+        --breadcrumbs-link-fg: #fff;
+        --link-fg: #ff79aa;
+        --link-hover-color: #ffa4c5;
+        --link-selected-fg: #ff79aa;
+        --button-bg: #173a78;
+        --button-hover-bg: #24529a;
+        --default-button-bg: #c72466;
+        --default-button-hover-bg: #e1367b;
+        --hairline-color: #2b385d;
+        --border-color: #3a486e;
+        --darkened-bg: #131f40;
+        --selected-bg: #19264a;
+        --selected-row: #352e1b;
+    }
+}
+
+body {
+    background: var(--body-bg);
+}
+
+#header {
+    min-height: 76px;
+    padding: 12px 24px;
+    border-bottom: 4px solid #ee347c;
+    box-shadow: 0 5px 18px rgb(3 14 42 / 16%);
+}
+
+#branding {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+}
+
+#site-name {
+    margin: 0;
+    font-size: 15px;
+}
+
+#site-name .admin-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--header-branding-color);
+    text-decoration: none;
+}
+
+.admin-brand img {
+    width: 48px;
+    height: 48px;
+    padding: 2px;
+    border-radius: 10px;
+    background: #fff;
+    object-fit: contain;
+}
+
+.admin-brand span,
+.admin-brand strong,
+.admin-brand small {
+    display: block;
+}
+
+.admin-brand strong {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.2;
+}
+
+.admin-brand small {
+    margin-top: 3px;
+    color: #c8d4ef;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .04em;
+}
+
+#user-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #d7e0f5;
+    font-size: 11px;
+    letter-spacing: 0;
+}
+
+#user-tools a,
+#user-tools #logout-form button {
+    color: #fff;
+    text-decoration: none;
+}
+
+#user-tools a:hover,
+#user-tools #logout-form button:hover {
+    color: #ffd2e2;
+}
+
+#user-tools #logout-form button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.breadcrumbs {
+    padding: 10px 24px;
+}
+
+.main {
+    background: transparent;
+}
+
+#content {
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 24px 28px 40px;
+}
+
+#content h1 {
+    margin-bottom: 18px;
+    color: var(--body-fg);
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.dashboard #content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 18px;
+    width: auto;
+    margin: 0 auto;
+}
+
+.dashboard .titles-and-tools {
+    grid-column: 1 / -1;
+}
+
+.dashboard #content-main,
+.dashboard #content-related {
+    float: none;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.dashboard #content-main {
+    grid-column: 1;
+}
+
+.dashboard #content-related {
+    grid-column: 2;
+}
+
+.dashboard .module,
+#changelist-form .results,
+#changelist-filter,
+.inline-group,
+fieldset.module {
+    overflow: hidden;
+    border: 1px solid var(--hairline-color);
+    border-radius: 13px;
+    background: var(--body-bg);
+    box-shadow: 0 8px 24px rgb(14 31 69 / 7%);
+}
+
+.dashboard .module {
+    margin-bottom: 17px;
+}
+
+.dashboard .module caption,
+.dashboard .module h2 {
+    padding: 13px 16px;
+    border: 0;
+    background: linear-gradient(110deg, #102756, #173a78);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.dashboard .module table {
+    width: 100%;
+    margin: 0;
+}
+
+.dashboard .module th,
+.dashboard .module td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--hairline-color);
+}
+
+.dashboard .module tr:last-child th,
+.dashboard .module tr:last-child td {
+    border-bottom: 0;
+}
+
+.dashboard .module th {
+    font-weight: 600;
+}
+
+.dashboard .module td a {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.dashboard .module td a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.dashboard #content-related .module {
+    background: var(--darkened-bg);
+}
+
+.dashboard #content-related h2 {
+    background: transparent;
+    color: var(--body-fg);
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.dashboard #content-related h3 {
+    color: var(--body-fg);
+}
+
+#result_list thead th {
+    background: var(--darkened-bg);
+}
+
+#result_list th,
+#result_list td {
+    padding: 10px 12px;
+}
+
+#result_list tbody tr:hover {
+    background: var(--darkened-bg);
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button,
+.object-tools a {
+    min-height: 36px;
+    padding: 8px 13px;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 650;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="url"],
+input[type="date"],
+input[type="time"],
+select,
+textarea,
+.vTextField {
+    max-width: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    background-color: var(--body-bg);
+    color: var(--body-fg);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+    outline: 2px solid color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+@media (max-width: 900px) {
+    .dashboard #content {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard #content-related {
+        grid-column: 1;
+        order: -1;
+    }
+}
+
+@media (max-width: 767px) {
+    #header {
+        padding: 10px 14px;
+    }
+
+    #branding {
+        min-height: 42px;
+    }
+
+    .admin-brand img {
+        width: 42px;
+        height: 42px;
+    }
+
+    .admin-brand strong {
+        font-size: 14px;
+    }
+
+    #user-tools {
+        gap: 5px;
+        padding-top: 7px;
+        font-size: 10px;
+    }
+
+    #content {
+        padding: 18px 14px 30px;
+    }
+
+    .breadcrumbs {
+        padding: 9px 14px;
+    }
+
+    #content-main {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    #content-main .module {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    #content-main .module table {
+        min-width: 26rem;
+    }
+
+    .dashboard #content-main .module {
+        overflow-x: auto;
+    }
+
+    .dashboard #content-main .module table {
+        min-width: 0;
+    }
+}

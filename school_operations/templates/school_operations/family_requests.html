@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Solicitações da família | Tia Silvana{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">ÁREA DA FAMÍLIA</p><h1>Solicitações e autorizações</h1><p>{% if is_admin_view %}Consulta administrativa de solicitações, autorizações e resumos das famílias.{% else %}Acompanhe seus pedidos e envie solicitações relacionadas aos seus filhos.{% endif %}</p></section>
+{% if not is_admin_view %}
+<div class="portal-grid">
+<section class="portal-card"><h2>Solicitar reunião</h2><form method="post">{% csrf_token %}<input type="hidden" name="kind" value="meeting">{{ meeting_form.as_p }}<button type="submit">Enviar solicitação</button></form></section>
+<section class="portal-card"><h2>Responder autorização de atividade</h2><p>Ao enviar, a resposta fica registrada como pendente para conferência da equipe.</p><form method="post">{% csrf_token %}<input type="hidden" name="kind" value="activity">{{ activity_form.as_p }}<button type="submit">Enviar resposta</button></form></section>
+</div>
+{% endif %}
+<section class="portal-card"><h2>{% if is_admin_view %}Solicitações de reunião{% else %}Minhas solicitações de reunião{% endif %}</h2>{% for item in meetings %}<article class="portal-list-item"><strong>{{ item.learner.name }} · {{ item.requested_date|date:"d/m/Y" }}</strong><p>{{ item.reason }}</p><small>{{ item.get_status_display }}{% if item.teacher_response %} · {{ item.teacher_response }}{% endif %}</small></article>{% empty %}<p>Nenhuma solicitação registrada.</p>{% endfor %}</section>
+<section class="portal-card"><h2>Autorizações de atividades</h2>{% for item in authorizations %}<article class="portal-list-item"><strong>{{ item.activity_name }} · {{ item.learner.name }}</strong><p>{{ item.event_date|date:"d/m/Y" }}</p><small>{{ item.get_status_display }}</small></article>{% empty %}<p>Nenhuma autorização registrada.</p>{% endfor %}</section>
+<section class="portal-card"><h2>Resumos mensais publicados</h2>{% for item in summaries %}<article class="portal-list-item"><strong>{{ item.learner.name }} · {{ item.month|stringformat:"02d" }}/{{ item.year }}</strong><p>Frequência: {{ item.attendance_percent }}% · Atividades: {{ item.activities_completed }}</p><p>{{ item.progress_notes }}</p><p>{{ item.teacher_comments }}</p></article>{% empty %}<p>A professora ainda não publicou resumos mensais.</p>{% endfor %}</section>
+{% endblock %}
