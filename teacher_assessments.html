@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Avaliações | Tia Silvana{% endblock %}
+{% block content %}
+<header class="page-heading report-top"><div><div class="eyebrow">Desempenho</div><h1>Avaliações</h1><p class="subtitle">Registre notas, observações e evolução dos alunos.</p></div><a class="button" href="{% url 'educators:teacher_assessment_create' %}">Nova avaliação</a></header>
+<section class="card table-wrap"><table class="teacher-table"><thead><tr><th>Avaliação</th><th>Disciplina</th><th>Data</th><th>Máximo</th><th></th></tr></thead><tbody>{% for assessment in assessments %}<tr><td><strong>{{ assessment.title }}</strong></td><td>{{ assessment.subject.name }}</td><td>{{ assessment.assessment_date|date:"d/m/Y" }}</td><td>{{ assessment.maximum_score }}</td><td><a class="report-link" href="{% url 'educators:teacher_assessment_detail' assessment.pk %}">Notas</a></td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state">Nenhuma avaliação cadastrada.</div></td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

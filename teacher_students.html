@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Alunos | Tia Silvana{% endblock %}
+{% block content %}
+<header class="page-heading"><div class="eyebrow">Gestão pedagógica</div><h1>Alunos</h1><p class="subtitle">Consulta e acompanhamento dos alunos vinculados ao seu perfil.</p></header>
+<div class="toolbar">
+    <form method="get" class="teacher-filter">
+        <input type="search" name="q" value="{{ search }}" placeholder="Buscar nome ou código">
+        <select name="status"><option value="">Todas as situações</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <input type="search" name="classroom" value="{{ classroom_filter }}" placeholder="Filtrar turma">
+        <select name="support_need"><option value="">Todas as necessidades de apoio</option>{% for need in support_need_choices %}<option value="{{ need.pk }}" {% if support_need_filter == need.pk|stringformat:"s" %}selected{% endif %}>{{ need.name }}</option>{% endfor %}</select>
+        <button class="button-secondary" type="submit">Filtrar</button>
+    </form>
+    <a class="button" href="{% url 'educators:teacher_student_create' %}">Cadastrar aluno</a>
+</div>
+<section class="card table-wrap">
+    <table class="teacher-table"><thead><tr><th>Aluno</th><th>Código</th><th>Turma</th><th>Situação</th><th></th></tr></thead><tbody>
+    {% for learner in learners %}
+    <tr><td><strong>{{ learner.name }}</strong>{% if learner.birth_date %}<small>{{ learner.birth_date|date:"d/m/Y" }}</small>{% endif %}</td><td>{{ learner.code }}</td><td>{{ learner.classroom|default:"Não informada" }}</td><td><span class="chip">{{ learner.get_status_display }}</span></td><td><a class="report-link" href="{% url 'educators:teacher_student_detail' learner.pk %}">Abrir</a></td></tr>
+    {% empty %}<tr><td colspan="5"><div class="empty-state">Nenhum aluno encontrado.</div></td></tr>{% endfor %}
+    </tbody></table>
+</section>
+{% endblock %}

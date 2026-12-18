@@ -1,0 +1,147 @@
+{% extends "academics/admin_base.html" %}
+
+{% block title %}Gestão escolar | Tia Silvana
+            <section class="metric-grid" aria-label="Indicadores adicionais">
+                <article class="metric-card"><span class="metric-icon">✓</span><span><strong>{{ present_today }}</strong><span>Presentes hoje</span></span></article>
+                <article class="metric-card"><span class="metric-icon">▤</span><span><strong>{{ pending_activities }}</strong><span>Atividades futuras</span></span></article>
+                <article class="metric-card"><span class="metric-icon">R$</span><span><strong>{{ open_financial_count }}</strong><span>Mensalidades em aberto/atrasadas</span></span></article>
+                <article class="metric-card"><span class="metric-icon">↗</span><span><strong>{{ progress_records_count }}</strong><span>Registros de evolução</span></span></article>
+            </section>
+            <div class="dashboard-grid">
+                <section class="dashboard-panel"><header class="dashboard-panel-heading"><h2>Aniversariantes</h2><a href="{% url 'academics:management_model_list' 'learners' 'learner' %}">Alunos →</a></header><div class="dashboard-panel-body routine-list">
+                {% for learner in birthdays %}<div class="routine-item"><span class="routine-accent"></span><span class="routine-copy"><strong>{{ learner.name }}</strong><small>{{ learner.birth_date|date:"d/m" }}</small></span></div>{% empty %}<p class="empty-state">Nenhum aniversariante restante neste mês.</p>{% endfor %}
+                </div></section>
+                <section class="dashboard-panel"><header class="dashboard-panel-heading"><h2>Alunos por turma</h2><a href="{% url 'academics:management_model_list' 'school_data' 'classroom' %}">Turmas →</a></header><div class="dashboard-panel-body routine-list">
+                {% for item in classroom_progress %}<div class="routine-item"><span class="routine-accent"></span><span class="routine-copy"><strong>{{ item.learner__classroom }}</strong><small>Registros: {{ item.records }} · Leitura: {{ item.reading_avg|default_if_none:"—"|floatformat:1 }}/5 · Escrita: {{ item.writing_avg|default_if_none:"—"|floatformat:1 }}/5 · Matemática: {{ item.mathematics_avg|default_if_none:"—"|floatformat:1 }}/5</small></span></div>{% empty %}<p class="empty-state">Cadastre fichas de evolução com níveis de 1 a 5 para gerar o acompanhamento das turmas.</p>{% endfor %}
+                </div></section>
+                <section class="dashboard-panel"><header class="dashboard-panel-heading"><h2>Agenda próxima</h2><a href="{% url 'academics:management_model_list' 'school_services' 'scheduleevent' %}">Abrir agenda →</a></header><div class="dashboard-panel-body routine-list">
+                {% for event in upcoming_events %}<div class="routine-item"><span class="routine-accent"></span><span class="routine-copy"><strong>{{ event.title }}</strong><small>{{ event.starts_at|date:"d/m/Y H:i" }} · {{ event.location }}</small></span></div>{% empty %}<p class="empty-state">Nenhum compromisso cadastrado.</p>{% endfor %}
+                </div></section>
+                <section class="dashboard-panel"><header class="dashboard-panel-heading"><h2>Comunicados recentes</h2><a href="{% url 'academics:management_model_list' 'school_services' 'schoolnotice' %}">Gerenciar →</a></header><div class="dashboard-panel-body routine-list">
+                {% for notice in latest_notices %}<article class="notice-card"><div><strong>{{ notice.title }}</strong><p>{{ notice.message|truncatechars:130 }}</p></div></article>{% empty %}<p class="empty-state">Nenhum comunicado publicado.</p>{% endfor %}
+                </div></section>
+            </div>
+{% endblock %}
+
+{% block admin_content %}
+            <section class="welcome-banner">
+                <div class="welcome-copy">
+                    <h1>Olá, <span>{{ administrator_name }}!</span></h1>
+                    <p>Bem-vinda ao seu painel de gestão escolar.</p>
+                    <p class="welcome-note">Organize, acompanhe e faça a diferença na educação.</p>
+                </div>
+                <div class="welcome-art" aria-hidden="true"><span>📚</span><span>🎓</span><span>✏️</span></div>
+            </section>
+
+            <section class="metric-grid" aria-label="Resumo da escola">
+                <article class="metric-card" style="--metric-color:#102756;--metric-tint:#dfe8ff">
+                    <span class="metric-icon" aria-hidden="true">{% include "academics/icons/student.html" %}</span>
+                    <span><strong>{{ active_learners }}</strong><span>Alunos ativos</span></span>
+                </article>
+                <article class="metric-card" style="--metric-color:#ed347c;--metric-tint:#ffe1ed">
+                    <span class="metric-icon" aria-hidden="true">♙</span>
+                    <span><strong>{{ active_teachers }}</strong><span>Professores</span></span>
+                </article>
+                <article class="metric-card" style="--metric-color:#f2b51c;--metric-tint:#fff0c4">
+                    <span class="metric-icon" aria-hidden="true">▤</span>
+                    <span><strong>{{ active_classrooms }}</strong><span>Turmas ativas</span></span>
+                </article>
+                <article class="metric-card" style="--metric-color:#102756;--metric-tint:#dfe8ff">
+                    <span class="metric-icon" aria-hidden="true">{% include "academics/icons/activity.html" %}</span>
+                    <span><strong>{{ upcoming_activity_count }}</strong><span>Atividades futuras</span></span>
+                </article>
+            </section>
+
+            <div class="dashboard-grid">
+                <section class="dashboard-panel">
+                    <header class="dashboard-panel-heading">
+                        <h2><span class="dashboard-heading-icon" aria-hidden="true">▦</span>Minha rotina</h2>
+                        <a href="{% url 'academics:management_model_list' 'learning_tasks' 'learningactivity' %}">Ver todas →</a>
+                    </header>
+                    <div class="dashboard-panel-body routine-list">
+                        {% for activity in upcoming_activities %}
+                        <a class="routine-item" href="{% url 'academics:management_model_edit' 'learning_tasks' 'learningactivity' activity.pk %}">
+                            <span class="routine-accent" style="--routine-color:{% cycle '#ed347c' '#f2b51c' '#102756' %}"></span>
+                            <span class="routine-copy">
+                                <strong>{{ activity.title }}</strong>
+                                <small>{{ activity.subject.name }} · {{ activity.teacher }}</small>
+                            </span>
+                            {% if activity.due_date %}<span class="routine-date">{{ activity.due_date|date:"d/m" }}</span>{% endif %}
+                        </a>
+                        {% empty %}
+                        <div class="empty-state">Nenhuma atividade futura cadastrada.</div>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="dashboard-panel">
+                    <header class="dashboard-panel-heading"><h2><span class="dashboard-heading-icon" aria-hidden="true">⚡</span>Acesso rápido</h2></header>
+                    <div class="dashboard-panel-body quick-grid">
+                        <a class="quick-link" style="--quick-bg:#ffe5ef;--quick-ink:#a21c54" href="{% url 'academics:management_model_list' 'learners' 'learner' %}"><span aria-hidden="true">{% include "academics/icons/student.html" %}</span>Cadastrar aluno</a>
+                        <a class="quick-link" style="--quick-bg:#fff1cf;--quick-ink:#6b4c00" href="{% url 'academics:management_model_list' 'learning_tasks' 'learningactivity' %}"><span aria-hidden="true">{% include "academics/icons/activity.html" %}</span>Registrar atividade</a>
+                        <a class="quick-link" style="--quick-bg:#e6edff;--quick-ink:#102756" href="{% url 'pedagogical_reports:report_list' %}"><span aria-hidden="true">▥</span>Consultar relatórios</a>
+                        <a class="quick-link" style="--quick-bg:#ffe5ef;--quick-ink:#a21c54" href="{% url 'educators:virtual_roll_call' %}"><span aria-hidden="true">✓</span>Chamada dos professores</a>
+                        <a class="quick-link" style="--quick-bg:#e6edff;--quick-ink:#102756" href="{% url 'academics:management_model_list' 'school_data' 'collaborator' %}"><span aria-hidden="true">♙</span>Cadastrar colaborador</a>
+                        <a class="quick-link" style="--quick-bg:#fff1cf;--quick-ink:#6b4c00" href="{% url 'academics:management_model_list' 'school_data' 'school' %}"><span aria-hidden="true">⌂</span>Gerenciar escolas</a>
+                    </div>
+                </section>
+
+                <section class="dashboard-panel">
+                    <header class="dashboard-panel-heading">
+                        <h2><span class="dashboard-heading-icon" aria-hidden="true">⚑</span>Avisos importantes</h2>
+                        <a href="{% url 'educators:virtual_roll_call' %}">Chamada →</a>
+                    </header>
+                    <div class="dashboard-panel-body">
+                        <article class="notice-card">
+                            <span class="notice-icon" aria-hidden="true">!</span>
+                            <div><strong>Frequência de {{ month_name }}</strong><p>{{ attendance_counts.present }} presenças e {{ attendance_counts.absent }} faltas registradas até agora.</p></div>
+                        </article>
+                        <article class="notice-card gold">
+                            <span class="notice-icon" aria-hidden="true">i</span>
+                            <div><strong>Atividades próximas</strong><p>{{ upcoming_activity_count }} atividades com prazo futuro no sistema.</p></div>
+                        </article>
+                    </div>
+                </section>
+            </div>
+
+            <div class="lower-dashboard">
+                <section class="dashboard-panel">
+                    <header class="dashboard-panel-heading">
+                        <h2><span class="dashboard-heading-icon" aria-hidden="true">▥</span>Frequência do mês</h2>
+                        <a href="{% url 'academics:attendance_overview' %}">Ver detalhes →</a>
+                    </header>
+                    <div class="dashboard-panel-body performance">
+                        <div class="attendance-ring" style="--rate:{{ attendance_percent }}" role="img" aria-label="Frequência de {{ attendance_percent }} por cento"><span>{{ attendance_percent }}%</span></div>
+                        <div>
+                            <strong>Frequência registrada</strong>
+                            <div class="performance-stats">
+                                <span><strong>{{ attendance_counts.present }}</strong> presenças</span>
+                                <span><strong>{{ attendance_counts.absent }}</strong> faltas</span>
+                                <span>{{ attendance_counts.total }} registros em {{ month_name }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <section class="metric-grid" aria-label="Indicadores adicionais">
+                <article class="metric-card"><span class="metric-icon">✓</span><span><strong>{{ present_today }}</strong><span>Presentes hoje</span></span></article>
+                <article class="metric-card"><span class="metric-icon">▤</span><span><strong>{{ pending_activities }}</strong><span>Atividades futuras</span></span></article>
+                <article class="metric-card"><span class="metric-icon">R$</span><span><strong>{{ open_financial_count }}</strong><span>Mensalidades em aberto/atrasadas</span></span></article>
+                <article class="metric-card"><span class="metric-icon">↗</span><span><strong>{{ progress_records_count }}</strong><span>Registros de evolução</span></span></article>
+            </section>
+            <div class="dashboard-grid">
+                <section class="dashboard-panel"><header class="dashboard-panel-heading"><h2>Aniversariantes</h2><a href="{% url 'academics:management_model_list' 'learners' 'learner' %}">Alunos →</a></header><div class="dashboard-panel-body routine-list">
+                {% for learner in birthdays %}<div class="routine-item"><span class="routine-accent"></span><span class="routine-copy"><strong>{{ learner.name }}</strong><small>{{ learner.birth_date|date:"d/m" }}</small></span></div>{% empty %}<p class="empty-state">Nenhum aniversariante restante neste mês.</p>{% endfor %}
+                </div></section>
+                <section class="dashboard-panel"><header class="dashboard-panel-heading"><h2>Alunos por turma</h2><a href="{% url 'academics:management_model_list' 'school_data' 'classroom' %}">Turmas →</a></header><div class="dashboard-panel-body routine-list">
+                {% for item in classroom_progress %}<div class="routine-item"><span class="routine-accent"></span><span class="routine-copy"><strong>{{ item.learner__classroom }}</strong><small>Registros: {{ item.records }} · Leitura: {{ item.reading_avg|default_if_none:"—"|floatformat:1 }}/5 · Escrita: {{ item.writing_avg|default_if_none:"—"|floatformat:1 }}/5 · Matemática: {{ item.mathematics_avg|default_if_none:"—"|floatformat:1 }}/5</small></span></div>{% empty %}<p class="empty-state">Cadastre fichas de evolução com níveis de 1 a 5 para gerar o acompanhamento das turmas.</p>{% endfor %}
+                </div></section>
+                <section class="dashboard-panel"><header class="dashboard-panel-heading"><h2>Agenda próxima</h2><a href="{% url 'academics:management_model_list' 'school_services' 'scheduleevent' %}">Abrir agenda →</a></header><div class="dashboard-panel-body routine-list">
+                {% for event in upcoming_events %}<div class="routine-item"><span class="routine-accent"></span><span class="routine-copy"><strong>{{ event.title }}</strong><small>{{ event.starts_at|date:"d/m/Y H:i" }} · {{ event.location }}</small></span></div>{% empty %}<p class="empty-state">Nenhum compromisso cadastrado.</p>{% endfor %}
+                </div></section>
+                <section class="dashboard-panel"><header class="dashboard-panel-heading"><h2>Comunicados recentes</h2><a href="{% url 'academics:management_model_list' 'school_services' 'schoolnotice' %}">Gerenciar →</a></header><div class="dashboard-panel-body routine-list">
+                {% for notice in latest_notices %}<article class="notice-card"><div><strong>{{ notice.title }}</strong><p>{{ notice.message|truncatechars:130 }}</p></div></article>{% empty %}<p class="empty-state">Nenhum comunicado publicado.</p>{% endfor %}
+                </div></section>
+            </div>
+{% endblock %}

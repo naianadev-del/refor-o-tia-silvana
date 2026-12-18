@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ learner.name }} | Tia Silvana{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'educators:teacher_students' %}">← Voltar para alunos</a>
+<header class="page-heading report-top"><div><div class="eyebrow">Histórico individual</div><h1>{{ learner.name }}</h1><p class="subtitle">{{ learner.code }} · {{ learner.get_level_display }} · {{ learner.school.name|default:"Colégio não informado" }} · {{ learner.classroom|default:"Turma não informada" }}</p></div><span class="chip">{{ learner.get_status_display }}</span></header>
+<section class="teacher-detail-actions"><a class="button-secondary" href="{% url 'educators:teacher_student_edit' learner.pk %}">Editar dados</a>{% if learner.status == "ACTIVE" %}<form method="post" action="{% url 'educators:teacher_student_archive' learner.pk %}">{% csrf_token %}<button class="button-secondary" type="submit">Arquivar aluno</button></form>{% endif %}</section>
+<section class="detail-grid">
+    <article class="detail-field"><label>Responsáveis</label>{% for link in guardian_links %}<strong>{{ link.guardian.name }}</strong><small>{{ link.relationship }} · {{ link.guardian.phone }}{% if link.guardian.email %} · {{ link.guardian.email }}{% endif %}</small>{% empty %}<strong>Não informado</strong>{% endfor %}</article>
+    <article class="detail-field"><label>Frequência geral</label><strong>{{ attendance_percent }}%</strong><small>{{ attendance|length }} registros recentes</small></article>
+</section>
+{% with support_needs=learner.support_needs.all %}
+{% if support_needs or learner.support_needs_notes %}
+<section class="card spaced-section">
+    <h2>Deficiência/necessidades de apoio</h2>
+    {% if support_needs %}
+    <ul>{% for need in support_needs %}<li>{{ need.name }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if learner.support_needs_notes %}<p>{{ learner.support_needs_notes|linebreaksbr }}</p>{% endif %}
+</section>
+{% endif %}
+{% endwith %}
+<section class="teacher-dashboard-grid spaced-section">
+    <article class="card"><h2>Frequência recente</h2><div class="teacher-list">{% for record in attendance %}<div class="teacher-list-item"><div><strong>{{ record.attendance_date|date:"d/m/Y" }}</strong><small>{{ record.classroom.name }}</small></div><span class="chip">{{ record.get_status_display }}</span></div>{% empty %}<p class="empty-state">Nenhum registro.</p>{% endfor %}</div></article>
+    <article class="card"><h2>Desenvolvimento</h2><div class="teacher-list">{% for entry in progress_entries %}<a class="teacher-list-item" href="{% url 'educators:teacher_diary_edit' entry.pk %}"><div><strong>{{ entry.recorded_on|date:"d/m/Y" }}</strong><small>{{ entry.observations|truncatewords:12|default:"Registro pedagógico" }}</small></div></a>{% empty %}<p class="empty-state">Nenhum registro pedagógico.</p>{% endfor %}</div></article>
+    <article class="card"><h2>Avaliações e atividades</h2><div class="teacher-list">{% for result in assessments %}<div class="teacher-list-item"><div><strong>{{ result.assessment.title }}</strong><small>{{ result.assessment.assessment_date|date:"d/m/Y" }}</small></div><span class="chip">{{ result.score }}/{{ result.assessment.maximum_score }}</span></div>{% empty %}<p class="empty-state">Nenhuma avaliação vinculada.</p>{% endfor %}</div></article>
+</section>
+{% endblock %}

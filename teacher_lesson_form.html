@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{% if lesson %}Editar aula{% else %}Nova aula{% endif %} | Tia Silvana{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'educators:teacher_lessons' %}">← Voltar para aulas</a>
+<header class="page-heading"><div class="eyebrow">Planejamento</div><h1>{% if lesson %}Editar aula{% else %}Nova aula{% endif %}</h1></header>
+<section class="card"><form method="post" class="form-grid">{% csrf_token %}{% for field in form %}<div class="field {% if field.name == 'description' or field.name == 'content' or field.name == 'learners' %}wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}<div class="wide"><button class="button" type="submit">Salvar aula</button></div></form></section>
+{% endblock %}

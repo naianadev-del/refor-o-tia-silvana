@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Notas: {{ assessment.title }} | Tia Silvana{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'educators:teacher_assessments' %}">← Voltar para avaliações</a>
+<header class="page-heading"><div class="eyebrow">{{ assessment.subject.name }} · {{ assessment.assessment_date|date:"d/m/Y" }}</div><h1>{{ assessment.title }}</h1><p class="subtitle">Pontuação máxima: {{ assessment.maximum_score }}</p></header>
+<section class="card table-wrap"><form method="post">{% csrf_token %}<table class="teacher-table"><thead><tr><th>Aluno</th><th>Nota</th><th>Observações</th></tr></thead><tbody>{% for learner in learners %}{% with result=result_map|dictsort:"learner_id" %}{% endwith %}<tr><td><strong>{{ learner.name }}</strong></td><td><input type="number" name="score_{{ learner.pk }}" min="0" max="{{ assessment.maximum_score }}" step="0.01" value="{% for key,value in result_map.items %}{% if key == learner.pk %}{{ value.score }}{% endif %}{% endfor %}"></td><td><textarea name="feedback_{{ learner.pk }}">{% for key,value in result_map.items %}{% if key == learner.pk %}{{ value.feedback }}{% endif %}{% endfor %}</textarea></td></tr>{% empty %}<tr><td colspan="3"><div class="empty-state">Nenhum aluno associado à avaliação.</div></td></tr>{% endfor %}</tbody></table>{% if learners %}<button class="button section-action" type="submit">Salvar notas</button>{% endif %}</form></section>
+{% endblock %}

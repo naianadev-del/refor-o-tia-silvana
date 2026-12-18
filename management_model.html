@@ -1,0 +1,114 @@
+{% extends "academics/admin_base.html" %}
+
+{% block title %}{{ model_name }} | Gestão escolar{% endblock %}
+
+{% block admin_content %}
+<section class="page-heading">
+    <p class="eyebrow">Gestão escolar</p>
+    <h1>{{ model_name }}</h1>
+</section>
+
+<div class="management-grid">
+    <section class="card">
+        <h2>{% if instance %}Editar {{ model_name_singular|lower }}{% else %}Novo {{ model_name_singular|lower }}{% endif %}</h2>
+        <form method="post" enctype="multipart/form-data" class="form-grid">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+            <div class="field {% if field.field.widget.input_type == 'textarea' %}wide{% endif %}">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+            {% if formset %}
+            <section class="wide management-subjects">
+                <h3>Disciplinas e professores responsáveis</h3>
+                {{ formset.management_form }}
+                {{ formset.non_form_errors }}
+                {% for subject_form in formset %}
+                <div class="management-subject-row">
+                    {% for hidden in subject_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    {% for field in subject_form.visible_fields %}
+                    <div class="field">
+                        {{ field.label_tag }}{{ field }}{{ field.errors }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+            <div class="wide management-actions">
+                <button class="button" type="submit">{% if instance %}Salvar alterações{% else %}Cadastrar{% endif %}</button>
+                {% if instance %}
+                <button class="button-secondary" type="submit" name="delete" value="1"
+                        onclick="return confirm('{% if app_label == 'learners' and model_name_key == 'learner' %}Arquivar este aluno? O histórico será preservado.{% else %}Excluir este registro?{% endif %}');">{% if app_label == 'learners' and model_name_key == 'learner' %}Arquivar aluno{% else %}Excluir{% endif %}</button>
+                <a class="button-secondary" href="{% url 'academics:management_model_list' app_label model_name_key %}">Cancelar</a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <form method="get" class="toolbar">
+            <input type="search" name="q" value="{{ search }}" placeholder="Pesquisar {{ model_name|lower }}..." aria-label="Pesquisar">
+            {% if show_class_filters %}
+            <label>
+                Escola
+                <select name="school">
+                    <option value="">Todas as escolas</option>
+                    <option value="unassigned" {% if selected_school == "unassigned" %}selected{% endif %}>Sem escola vinculada</option>
+                    {% for school in filter_schools %}
+                    <option value="{{ school.pk }}" {% if selected_school == school.pk|stringformat:"s" %}selected{% endif %}>{{ school.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Turma
+                <select name="classroom">
+                    <option value="">Todas as turmas</option>
+                    {% for classroom in filter_classrooms %}
+                    <option value="{{ classroom.pk }}" {% if selected_classroom == classroom.pk|stringformat:"s" %}selected{% endif %}>{{ classroom }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            {% endif %}
+            {% if show_support_filter %}
+            <label>
+                Deficiência/necessidade de apoio
+                <select name="support_need">
+                    <option value="">Todas</option>
+                    {% for need in support_need_options %}
+                    <option value="{{ need.pk }}" {% if selected_support_need == need.pk|stringformat:"s" %}selected{% endif %}>{{ need.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            {% endif %}
+            <button class="button-secondary" type="submit">Buscar</button>
+        </form>
+
+        <div class="management-list">
+            {% for object in object_list %}
+            <a class="management-list-item" href="{% url 'academics:management_model_edit' app_label model_name_key object.pk %}">
+                <strong>{{ object }}</strong>
+                <span>Editar →</span>
+            </a>
+            {% empty %}
+            <p class="empty-state">Nenhum registro encontrado.</p>
+            {% endfor %}
+        </div>
+        {% if page_obj.has_other_pages %}
+        <nav class="management-pagination" aria-label="Paginação dos cadastros">
+            {% if page_obj.has_previous %}
+            <a class="button-secondary" href="?q={{ search|urlencode }}&school={{ selected_school|urlencode }}&classroom={{ selected_classroom|urlencode }}&support_need={{ selected_support_need|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+            {% endif %}
+            <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a class="button-secondary" href="?q={{ search|urlencode }}&school={{ selected_school|urlencode }}&classroom={{ selected_classroom|urlencode }}&support_need={{ selected_support_need|urlencode }}&page={{ page_obj.next_page_number }}">Próxima</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

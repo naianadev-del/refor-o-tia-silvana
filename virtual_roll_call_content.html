@@ -1,0 +1,72 @@
+<header class="page-heading">
+    <div class="eyebrow">Portal pedagógico</div>
+    <h1>{% if is_director %}Chamada dos professores{% else %}Chamada virtual{% endif %}</h1>
+    <p class="subtitle">
+        {% if is_director %}
+            Selecione qualquer turma ativa para registrar ou corrigir a chamada.
+        {% else %}
+            Escolha a turma e a data para registrar a frequência dos alunos.
+        {% endif %}
+    </p>
+</header>
+
+<section class="card">
+    <form method="get" class="form-grid">
+        <div class="field">
+            <label for="{{ selection_form.classroom.id_for_label }}">Turma</label>
+            {{ selection_form.classroom }}
+            {% for error in selection_form.classroom.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="field">
+            <label for="{{ selection_form.attendance_date.id_for_label }}">Data</label>
+            {{ selection_form.attendance_date }}
+            {% for error in selection_form.attendance_date.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="wide"><button class="button" type="submit">Carregar turma</button></div>
+    </form>
+</section>
+
+{% if classroom %}
+<section class="card stack spaced-section">
+    <div>
+        <div class="eyebrow">{{ classroom.grade }} · {{ classroom.school_year }}</div>
+        <h2>{{ classroom.name }}</h2>
+        <p class="subtitle">{{ attendance_date|date:"l, d \d\e F \d\e Y" }} · marque a situação de cada aluno.</p>
+    </div>
+    {% if attendance_rows %}
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="classroom" value="{{ classroom.pk }}">
+        <input type="hidden" name="attendance_date" value="{{ attendance_date|date:'Y-m-d' }}">
+        {% if mark_form.non_field_errors %}<div class="field-error">{{ mark_form.non_field_errors }}</div>{% endif %}
+        <div class="table-wrap">
+            <table class="attendance-table">
+                <thead><tr><th>Aluno</th><th>Frequência</th></tr></thead>
+                <tbody>
+                    {% for row in attendance_rows %}
+                    <tr>
+                        <td>{{ row.learner.name }}</td>
+                        <td>
+                            {{ row.field }}
+                            {% for error in row.field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button class="button section-action" type="submit">Salvar chamada</button>
+    </form>
+    {% else %}
+    <div class="empty-state">Esta turma não possui alunos com matrícula ativa.</div>
+    {% endif %}
+</section>
+{% elif not selection_form.classroom.field.queryset %}
+<div class="empty-state spaced-section">
+    {% if is_director %}
+        Nenhuma turma ativa está cadastrada.
+    {% else %}
+        Nenhuma turma ativa está vinculada ao seu perfil.
+    {% endif %}
+</div>
+{% endif %}

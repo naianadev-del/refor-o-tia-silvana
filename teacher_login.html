@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso do professor | Tia Silvana{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <div class="eyebrow">Portal pedagógico</div>
+    <h1>Área do professor</h1>
+    <p class="subtitle">Acesse a chamada das turmas e os recados enviados pelas famílias.</p>
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="field-error">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="field">
+            <label for="{{ form.username.id_for_label }}">E-mail</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="field">
+            <label for="{{ form.password.id_for_label }}">Senha</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="button" type="submit">Entrar no portal</button>
+    </form>
+    <a class="auth-switch-link" href="{% url 'area_selection' %}">← Escolher outra área</a>
+</section>
+{% endblock %}

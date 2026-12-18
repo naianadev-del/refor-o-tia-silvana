@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Recados das famílias | Tia Silvana{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+    <div class="eyebrow">Portal pedagógico</div>
+    <h1>Recados das famílias</h1>
+    <p class="subtitle">Atividades e informações enviadas pelos responsáveis dos alunos vinculados às suas turmas.</p>
+</header>
+<section class="stack">
+    {% for submission in submissions %}
+    <article class="card">
+        <div class="report-top">
+            <div>
+                <h2>{{ submission.title }}</h2>
+                <div class="event-meta">{{ submission.learner.name }} · {{ submission.guardian.name }} · {{ submission.activity_date|date:"d/m/Y" }}</div>
+            </div>
+            <span class="chip">Família</span>
+        </div>
+        <p class="content-text section-action">{{ submission.description }}</p>
+        {% if submission.attachment %}<a href="{{ submission.attachment.url }}" target="_blank" rel="noopener">Abrir anexo</a>{% endif %}
+    </article>
+    {% empty %}
+    <div class="empty-state">Ainda não há recados enviados pelas famílias dos seus alunos.</div>
+    {% endfor %}
+</section>
+{% endblock %}

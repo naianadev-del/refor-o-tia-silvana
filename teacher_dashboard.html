@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Painel do professor | Tia Silvana{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div class="eyebrow">Portal pedagógico</div>
+    <h1>Painel do professor</h1>
+    <p class="subtitle">Visão geral das turmas, aulas, atividades e desempenho.</p>
+</header>
+<section class="teacher-metrics">
+    <article class="teacher-metric"><span class="teacher-metric-icon">👥</span><div><strong>{{ student_count }}</strong><small>Alunos ativos</small></div></article>
+    <article class="teacher-metric"><span class="teacher-metric-icon">◷</span><div><strong>{{ today_lesson_count }}</strong><small>Aulas hoje</small></div></article>
+    <article class="teacher-metric"><span class="teacher-metric-icon">✓</span><div><strong>{{ pending_activity_count }}</strong><small>Atividades pendentes</small></div></article>
+    <article class="teacher-metric"><span class="teacher-metric-icon">★</span><div><strong>{{ completed_activity_count }}</strong><small>Atividades concluídas</small></div></article>
+</section>
+<section class="teacher-dashboard-grid">
+    <article class="card">
+        <div class="teacher-section-heading"><h2>Aulas de hoje</h2><a class="report-link" href="{% url 'educators:teacher_lesson_create' %}">Nova aula</a></div>
+        <div class="teacher-list">
+            {% for lesson in today_lessons %}
+            <a class="teacher-list-item" href="{% url 'educators:teacher_lesson_edit' lesson.pk %}">
+                <div><strong>{{ lesson.title }}</strong><small>{{ lesson.starts_at|time:"H:i" }}{% if lesson.classroom %} · {{ lesson.classroom.name }}{% endif %}</small></div>
+                {% if lesson.subject %}<span class="chip">{{ lesson.subject.name }}</span>{% endif %}
+            </a>
+            {% empty %}<p class="empty-state">Nenhuma aula prevista para hoje.</p>{% endfor %}
+        </div>
+    </article>
+    <article class="card">
+        <div class="teacher-section-heading"><h2>Próximas aulas</h2><a class="report-link" href="{% url 'educators:teacher_lessons' %}">Ver calendário</a></div>
+        <div class="teacher-list">
+            {% for lesson in upcoming_lessons %}
+            <a class="teacher-list-item" href="{% url 'educators:teacher_lesson_edit' lesson.pk %}">
+                <div><strong>{{ lesson.title }}</strong><small>{{ lesson.starts_at|date:"d/m/Y H:i" }}{% if lesson.classroom %} · {{ lesson.classroom.name }}{% endif %}</small></div>
+            </a>
+            {% empty %}<p class="empty-state">Não há próximas aulas cadastradas.</p>{% endfor %}
+        </div>
+    </article>
+    <article class="card teacher-performance">
+        <div class="teacher-section-heading"><h2>Resumo de desempenho</h2></div>
+        <div class="attendance-ring" style="--rate: {{ attendance_percent }}"><span>{{ attendance_percent }}%</span></div>
+        <p class="subtitle">Frequência registrada</p>
+        <div class="performance-bars">
+            <div><span>Leitura</span><strong>{{ progress_averages.reading|default_if_none:0|floatformat:1 }}/5</strong></div>
+            <div><span>Escrita</span><strong>{{ progress_averages.writing|default_if_none:0|floatformat:1 }}/5</strong></div>
+            <div><span>Matemática</span><strong>{{ progress_averages.mathematics|default_if_none:0|floatformat:1 }}/5</strong></div>
+        </div>
+    </article>
+</section>
+<section class="card spaced-section">
+    <div class="teacher-section-heading"><h2>Atalhos pedagógicos</h2></div>
+    <div class="teacher-shortcuts">
+        <a href="{% url 'educators:teacher_students' %}">Alunos</a>
+        <a href="{% url 'educators:virtual_roll_call' %}">Chamada</a>
+        <a href="{% url 'educators:teacher_activity_create' %}">Nova atividade</a>
+        <a href="{% url 'educators:teacher_assessment_create' %}">Nova avaliação</a>
+        <a href="{% url 'educators:teacher_diary_create' %}">Novo registro</a>
+        <a href="{% url 'educators:guardian_activity_inbox' %}">Recados da família</a>
+    </div>
+</section>
+{% endblock %}

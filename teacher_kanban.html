@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Kanban de atividades | Tia Silvana{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+    <div class="eyebrow">Portal pedagógico</div>
+    <div class="report-top">
+        <div><h1>Kanban de atividades</h1><p class="subtitle">Acompanhe e atualize a situação das atividades que você cadastrou.</p></div>
+        <a class="button" href="{% url 'educators:teacher_activity_create' %}">Nova atividade</a>
+    </div>
+</header>
+
+<div class="kanban-board">
+    {% for column in columns %}
+    <section class="kanban-column" aria-labelledby="kanban-{{ column.status|lower }}">
+        <header class="kanban-column-heading">
+            <h2 id="kanban-{{ column.status|lower }}">{{ column.label }}</h2>
+            <span class="kanban-count">{{ column.activities|length }}</span>
+        </header>
+        <div class="kanban-cards">
+            {% for activity in column.activities %}
+            <article class="kanban-card">
+                <h3>{{ activity.title }}</h3>
+                <p class="kanban-card-meta">{{ activity.subject.name }}
+                    {% if activity.due_date %}· Prazo: {{ activity.due_date|date:"d/m/Y" }}{% endif %}
+                </p>
+                {% if activity.description %}<p>{{ activity.description|truncatewords:24 }}</p>{% endif %}
+                {% if activity.classrooms.exists %}
+                <p class="kanban-card-meta">Turmas: {% for classroom in activity.classrooms.all %}{{ classroom.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+                {% endif %}
+                <div class="kanban-card-actions">
+                    <a class="button-secondary" href="{% url 'educators:teacher_activity_edit' activity.pk %}">Editar</a>
+                    {% if column.status == "PENDING" %}
+                    <form method="post" action="{% url 'educators:update_activity_workflow_status' activity.pk %}">
+                        {% csrf_token %}<input type="hidden" name="status" value="IN_PROGRESS">
+                        <button class="button-secondary" type="submit">Iniciar atividade</button>
+                    </form>
+                    {% elif column.status == "IN_PROGRESS" %}
+                    <form method="post" action="{% url 'educators:update_activity_workflow_status' activity.pk %}">
+                        {% csrf_token %}<input type="hidden" name="status" value="PENDING">
+                        <button class="button-secondary" type="submit">Voltar para pendentes</button>
+                    </form>
+                    <form method="post" action="{% url 'educators:update_activity_workflow_status' activity.pk %}">
+                        {% csrf_token %}<input type="hidden" name="status" value="COMPLETED">
+                        <button class="button" type="submit">Concluir</button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{% url 'educators:update_activity_workflow_status' activity.pk %}">
+                        {% csrf_token %}<input type="hidden" name="status" value="IN_PROGRESS">
+                        <button class="button-secondary" type="submit">Reabrir atividade</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </article>
+            {% empty %}
+            <p class="empty-state">Nenhuma atividade nesta etapa.</p>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

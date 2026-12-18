@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Gestão escolar | Tia Silvana{% endblock %}
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+{% block main_class %}admin-main-content{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+    <aside class="admin-sidebar" id="admin-sidebar" data-admin-sidebar>
+        <div class="admin-sidebar-header">
+            <a class="admin-brand" href="{% url 'academics:admin_dashboard' %}">
+                <img class="brand-logo" src="{% static 'images/tia-silvana-logo.png' %}" alt="Logo Reforço Escolar da Tia Silvana">
+                <span><strong>Reforço Escolar</strong><small>da Tia Silvana</small></span>
+            </a>
+            <button class="admin-menu-close" type="button" aria-label="Fechar menu" data-admin-menu-close>×</button>
+        </div>
+        <nav class="admin-nav" aria-label="Menu de gestão">
+            <span class="admin-nav-label">Visão geral</span>
+            <a class="{% if admin_active_page == 'dashboard' %}active{% endif %}" href="{% url 'academics:admin_dashboard' %}"><span class="admin-nav-icon" aria-hidden="true">⌂</span>Início</a>
+            <span class="admin-nav-label">Cadastros</span>
+            <a href="{% url 'academics:management_model_list' 'learners' 'learner' %}"><span class="admin-nav-icon" aria-hidden="true">{% include "academics/icons/student.html" %}</span>Alunos</a>
+            <a href="{% url 'academics:management_model_list' 'learners' 'guardian' %}"><span class="admin-nav-icon" aria-hidden="true">⌂</span>Responsáveis</a>
+            <a href="{% url 'academics:management_model_list' 'educators' 'teacherprofile' %}"><span class="admin-nav-icon" aria-hidden="true">♧</span>Professores</a>
+            <a href="{% url 'academics:management_model_list' 'school_data' 'collaborator' %}"><span class="admin-nav-icon" aria-hidden="true">♙</span>Colaboradores</a>
+            <a href="{% url 'academics:management_model_list' 'school_data' 'school' %}"><span class="admin-nav-icon" aria-hidden="true">⌂</span>Escolas</a>
+            <a href="{% url 'academics:management_model_list' 'school_data' 'classroom' %}"><span class="admin-nav-icon" aria-hidden="true">▦</span>Turmas</a>
+            <a href="{% url 'academics:management_model_list' 'learning_tasks' 'learningactivity' %}"><span class="admin-nav-icon" aria-hidden="true">{% include "academics/icons/activity.html" %}</span>Atividades</a>
+            <span class="admin-nav-label">Acompanhamento</span>
+            <a class="{% if admin_active_page == 'roll_call' %}active{% endif %}" href="{% url 'educators:virtual_roll_call' %}?mode=director"><span class="admin-nav-icon" aria-hidden="true">✓</span>Chamada dos professores</a>
+            <a href="{% url 'academics:attendance_overview' %}"><span class="admin-nav-icon" aria-hidden="true">▥</span>Consultar frequência</a>
+            <a href="{% url 'pedagogical_reports:report_list' %}"><span class="admin-nav-icon" aria-hidden="true">▤</span>Relatórios pedagógicos</a>
+            <a href="{% url 'academics:management_model_list' 'school_services' 'studentprogress' %}"><span class="admin-nav-icon">↗</span>Evolução individual</a>
+            <a href="{% url 'academics:management_model_list' 'school_services' 'financialentry' %}"><span class="admin-nav-icon">R$</span>Financeiro</a>
+            <a href="{% url 'academics:management_model_list' 'school_services' 'scheduleevent' %}"><span class="admin-nav-icon">▦</span>Agenda</a>
+            <a href="{% url 'academics:management_model_list' 'school_services' 'schoolnotice' %}"><span class="admin-nav-icon">♢</span>Comunicados</a>
+            <a href="{% url 'academics:management_model_list' 'school_services' 'studentdocument' %}"><span class="admin-nav-icon">▧</span>Documentos</a>
+            <a href="{% url 'academics:management_model_list' 'school_services' 'participationcertificate' %}"><span class="admin-nav-icon">★</span>Certificados</a>
+            <span class="admin-nav-label">Famílias e atendimento</span>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'authorizedpickup' %}">Autorizações de saída</a>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'meetingrequest' %}">Solicitações de reunião</a>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'activityauthorization' %}">Autorizações de atividades</a>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'monthlysummary' %}">Resumos mensais</a>
+            <span class="admin-nav-label">Matrículas e materiais</span>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'preenrollmentrequest' %}">Pré-matrículas</a>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'waitinglistentry' %}">Lista de espera</a>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'schoolmaterial' %}">Estoque de materiais</a>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'materialmovement' %}">Movimentações de estoque</a>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'paymentreceipt' %}">Recibos</a>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'auditevent' %}">Histórico de alterações</a>
+            <a href="{% url 'academics:management_model_list' 'school_operations' 'deletedrecord' %}">Lixeira inteligente</a>
+            <span class="admin-nav-label">Sistema</span>
+            <a href="{% url 'admin:index' %}"><span class="admin-nav-icon" aria-hidden="true">⚙</span>Configurações</a>
+        </nav>
+        <div class="sidebar-note">Educação<br>que transforma.</div>
+        <div class="admin-sidebar-actions">
+            <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">
+                <span aria-hidden="true" data-theme-icon>◐</span>
+                <span data-theme-label>Tema escuro</span>
+            </button>
+            <form method="post" action="{% url 'academics:admin_logout' %}">
+                {% csrf_token %}<button class="nav-logout" type="submit">Sair</button>
+            </form>
+        </div>
+    </aside>
+    <button class="admin-menu-backdrop" type="button" aria-label="Fechar menu" data-admin-menu-close hidden></button>
+
+    <section class="admin-workspace">
+        <header class="admin-topbar">
+            <div class="admin-today">{{ today|date:"l, d/m/Y" }}</div>
+            <div class="admin-profile">
+                <span class="admin-avatar" aria-hidden="true">TS</span>
+                <span><strong>{{ request.user.get_full_name|default:"Tia Silvana" }}</strong><small>Administradora</small></span>
+            </div>
+            <button class="admin-menu-toggle" type="button" aria-label="Abrir menu da gestão" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu-toggle>
+                <span aria-hidden="true">☰</span>
+            </button>
+        </header>
+
+        <div class="admin-page-content">
+            {% block admin_content %}{% endblock %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script src="{% static 'js/admin-menu.js' %}" defer></script>
+{% endblock %}

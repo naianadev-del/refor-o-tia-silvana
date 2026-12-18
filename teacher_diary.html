@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Diário pedagógico | Tia Silvana{% endblock %}
+{% block content %}
+<header class="page-heading report-top"><div><div class="eyebrow">Histórico organizado</div><h1>Diário pedagógico</h1><p class="subtitle">Dificuldades, avanços, observações e recomendações por aluno.</p></div><a class="button" href="{% url 'educators:teacher_diary_create' %}">Novo registro</a></header>
+<form method="get" class="toolbar"><select name="learner"><option value="">Todos os alunos</option>{% for learner in learners %}<option value="{{ learner.pk }}" {% if learner_filter == learner.pk|stringformat:"s" %}selected{% endif %}>{{ learner.name }}</option>{% endfor %}</select><button class="button-secondary" type="submit">Filtrar</button></form>
+<section class="teacher-list card">{% for entry in entries %}<a class="teacher-list-item" href="{% url 'educators:teacher_diary_edit' entry.pk %}"><div><strong>{{ entry.learner.name }}</strong><small>{{ entry.recorded_on|date:"d/m/Y" }} · {{ entry.observations|truncatewords:16|default:"Registro pedagógico" }}</small></div><span class="chip">{% if entry.visible_to_guardian %}Compartilhado{% else %}Privado{% endif %}</span></a>{% empty %}<p class="empty-state">Nenhum registro no diário.</p>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Frequência dos alunos | Tia Silvana{% endblock %}
+
+{% block content %}
+<header class="page-heading">
+    <div class="eyebrow">Painel da direção</div>
+    <h1>Frequência dos alunos</h1>
+    <p class="subtitle">Consulte as chamadas registradas por turma e acompanhe a presença dos alunos.</p>
+</header>
+
+<section class="card">
+    <form method="get" class="form-grid">
+        <div class="field">
+            <label for="{{ form.attendance_date.id_for_label }}">Data</label>
+            {{ form.attendance_date }}
+            {% for error in form.attendance_date.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="field">
+            <label for="{{ form.classroom.id_for_label }}">Turma</label>
+            {{ form.classroom }}
+            {% for error in form.classroom.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="wide"><button class="button" type="submit">Consultar frequência</button></div>
+    </form>
+</section>
+
+<div class="summary-grid">
+    <div class="summary-card"><strong>{{ totals.total|default:0 }}</strong><span>Registros</span></div>
+    <div class="summary-card"><strong>{{ totals.present|default:0 }}</strong><span>Presentes</span></div>
+    <div class="summary-card"><strong>{{ totals.absent|default:0 }}</strong><span>Ausentes</span></div>
+    <div class="summary-card"><strong>{{ totals.late|default:0 }}</strong><span>Atrasados</span></div>
+    <div class="summary-card"><strong>{{ totals.excused|default:0 }}</strong><span>Justificados</span></div>
+</div>
+
+<section class="card stack">
+    <div>
+        <div class="eyebrow">{{ attendance_date|date:"d/m/Y" }}</div>
+        <h2>Resumo por turma</h2>
+    </div>
+    {% if summary %}
+    <div class="table-wrap">
+        <table class="attendance-table">
+            <thead><tr><th>Turma</th><th>Chamada</th><th>Presentes</th><th>Ausentes</th><th>Atrasados</th><th>Justificados</th></tr></thead>
+            <tbody>
+                {% for row in summary %}
+                <tr>
+                    <td>{{ row.classroom__name }}</td>
+                    <td>{{ row.total }}</td>
+                    <td>{{ row.present }}</td>
+                    <td>{{ row.absent }}</td>
+                    <td>{{ row.late }}</td>
+                    <td>{{ row.excused }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">Nenhuma chamada registrada para {{ attendance_date|date:"d/m/Y" }}.</div>
+    {% endif %}
+</section>
+
+{% if records %}
+<section class="card stack spaced-section">
+    <h2>Detalhes dos registros</h2>
+    <div class="table-wrap">
+        <table class="attendance-table">
+            <thead><tr><th>Aluno</th><th>Turma</th><th>Situação</th><th>Registrada por</th></tr></thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.learner.name }}</td>
+                    <td>{{ record.classroom.name }}</td>
+                    <td>{{ record.get_status_display }}</td>
+                    <td>{{ record.recorded_by|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
